@@ -2,7 +2,7 @@ class ContextsController < ApplicationController
   helper :todos
 
   before_action :init, :except => [:index, :create, :destroy, :order]
-  before_action :set_context_from_params, :only => [:update, :destroy]
+  before_action :set_context_from_params, :only => [:update, :destroy, :edit]
   skip_before_action :login_required, :only => [:index, :show]
   prepend_before_action :login_or_feed_token_required, :only => [:index, :show]
 
@@ -34,7 +34,7 @@ class ContextsController < ApplicationController
   end
 
   def show
-    set_context_from_params
+    @context = current_user.contexts.find_by(id: params[:id])
 
     unless @context.nil?
       @max_completed = current_user.prefs.show_number_completed
@@ -121,7 +121,6 @@ class ContextsController < ApplicationController
   end
 
   def edit
-    @context = Context.find(params[:id])
     respond_to do |format|
       format.js
     end
@@ -230,8 +229,6 @@ class ContextsController < ApplicationController
 
   def set_context_from_params
     @context = current_user.contexts.find(params[:id])
-  rescue
-    @context = nil
   end
 
   def init
