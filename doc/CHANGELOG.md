@@ -1,5 +1,75 @@
 See doc/upgrading.md for the upgrade documentation!
 
+## Version 2.8.0
+
+### Security fixes
+
+#### [GHSA-99v6-xqmm-jfmw](https://github.com/TracksApp/tracks/security/advisories/GHSA-99v6-xqmm-jfmw) — Known Docker default secret allows session forgery and potential remote code execution (critical)
+
+Production deployments must use a private secret, and Tracks now uses JSON
+cookie serialization. If your installation used the shipped Docker secret,
+replace it before restarting. Changing the secret signs out existing sessions.
+Reported by oz9un.
+
+#### [GHSA-9xcr-g7p8-87fg](https://github.com/TracksApp/tracks/security/advisories/GHSA-9xcr-g7p8-87fg) — Predictable remember-me tokens allow account takeover and administrator-level credential disclosure (high)
+
+Remember-me cookies now use random tokens, and the administrator XML user
+endpoints omit credentials. The upgrade invalidates existing remember-me
+cookies. Users who rely on them will need to sign in again.
+Reported by shaobaobaoer.
+
+#### [GHSA-cwff-3p2j-h9cg](https://github.com/TracksApp/tracks/security/advisories/GHSA-cwff-3p2j-h9cg) — Stored cross-site scripting via CSV file uploads (moderate)
+
+Tracks now stages CSV imports outside the web root. Remove any files left
+under the old `public/uploads/csv/` directory, including mounted copies,
+and restart pending imports from the upload step. See the [upgrade guide](upgrading.md).
+Reported by KoseceMehmet.
+
+#### [GHSA-fh77-jq72-5g3p](https://github.com/TracksApp/tracks/security/advisories/GHSA-fh77-jq72-5g3p) — Cross-user associations and stored cross-site scripting (moderate)
+
+In multi-user installations, authenticated users could link todos or notes
+to another user's projects or contexts, or transfer a project to another
+account. A crafted project name could then run script when the recipient
+opened an affected project page. Tracks now checks ownership and renders
+project navigation labels as text. Administrators should review existing
+records for unexpected ownership changes or cross-user associations.
+Advisory opened by ZeiP. Thanks to torresxdev for reporting the project
+ownership and XSS issues.
+
+#### [GHSA-9c6m-c37j-cj5c](https://github.com/TracksApp/tracks/security/advisories/GHSA-9c6m-c37j-cj5c) — Authenticated users can view other users' context names and states (moderate)
+
+In multi-user installations, authenticated users could view the edit form for
+a context owned by another user. Tracks now limits the edit lookup to
+contexts owned by the signed-in user. The CVSS 3.1 score is 4.3
+(`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`).
+Reported by Dickson Godwin Massawe (archnexus707).
+
+### Ruby support
+
+* Added support for Ruby 3.4.
+* Dropped support for Ruby 3.0, 3.1, and 3.2.
+
+### New features
+
+* Added Traditional Chinese (Taiwan) localization.
+* The todo creation API now accepts feed token authentication.
+
+### Deployment and tooling
+
+* Upgraded Rails from 6.1 to 7.2 and Puma from 6 to 8.
+* Docker Compose now uses MariaDB instead of MySQL 5.7 for its bundled database.
+  The MySQL-compatible CI jobs also use MariaDB.
+* Switched JavaScript compression to Terser and moved several bundled
+  JavaScript libraries to gem dependencies.
+* Updated the Docker build to install Yarn through npm and the build scripts
+  to use `docker compose`.
+
+### Bug fixes
+
+* Fixed XML API POST requests that could fail when REXML was unavailable.
+* Fixed project menu styling after updating Superfish.
+* Updated dependencies, including security updates.
+
 ## Version 2.7.1
 
 ### Security advisory CVE-2024-41805 (severity 6.1 / moderate)
