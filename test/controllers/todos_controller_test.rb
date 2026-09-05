@@ -419,6 +419,24 @@ class TodosControllerTest < ActionController::TestCase
     assert_equal expected, actual, "Expected #{expected.to_formatted_s(:db)}, was #{actual.to_formatted_s(:db)}"
   end
 
+  def test_update_todo_rejects_containers_from_another_user_before_writing
+    login_as(:other_user)
+    todo = todos(:buy_tix)
+    original_attributes = todo.attributes
+    original_tags = todo.tag_list
+
+    [{ context_id: contexts(:agenda).id }, { project_id: projects(:timemachine).id }].each do |container|
+      assert_raises(ActiveRecord::RecordNotFound) do
+        post :update, params: {
+          id: todo.id, format: :xml, done: '1', tag_list: 'new-tag',
+          todo: container.merge(description: 'Changed description')
+        }
+      end
+      assert_equal original_attributes, todo.reload.attributes
+      assert_equal original_tags, todo.tag_list
+    end
+  end
+
   def test_update_todos_with_blank_project_name
     t = Todo.find(1)
     login_as(:admin_user)

@@ -104,7 +104,7 @@ class Project < ApplicationRecord
   end
 
   def shortened_name(length = 40)
-    name.truncate(length, :omission => "...").html_safe
+    name.truncate(length, :omission => "...")
   end
 
   def name=(value)

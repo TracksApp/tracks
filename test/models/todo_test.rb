@@ -110,7 +110,7 @@ class TodoTest < ActiveSupport::TestCase
     user = users(:other_user)
     todo = user.todos.build
     todo.show_from = next_week
-    todo.context_id = 1
+    todo.context = contexts(:office_otheruser)
     todo.description = 'foo'
     assert todo.save, "should have saved successfully" + todo.errors.full_messages.to_s
     assert_equal :deferred, todo.aasm.current_state
@@ -118,9 +118,24 @@ class TodoTest < ActiveSupport::TestCase
 
   def test_create_a_new_deferred_todo_by_passing_attributes
     user = users(:other_user)
-    todo = user.todos.build(:show_from => next_week, :context_id => 1, :description => 'foo')
+    todo = user.todos.build(:show_from => next_week, :context => contexts(:office_otheruser), :description => 'foo')
     assert todo.save, "should have saved successfully " + todo.errors.full_messages.to_s
     assert_equal :deferred, todo.aasm.current_state
+  end
+
+  def test_rejects_missing_container_ids_but_allows_no_project
+    todo = todos(:buy_tix)
+    todo.context_id = Context.maximum(:id) + 1
+    todo.project_id = Project.maximum(:id) + 1
+
+    assert_not todo.valid?
+    assert todo.errors[:context].present?
+    assert todo.errors[:project].present?
+
+    todo.reload
+    todo.project_id = nil
+    assert todo.save, todo.errors.full_messages.to_sentence
+    assert_nil todo.reload.project_id
   end
 
   def test_toggle_completion

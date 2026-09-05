@@ -15,11 +15,10 @@ module ProjectsHelper
 
   def project_next_prev
     content_tag(:div, :id => "project-next-prev") do
-      html = ""
-      html << link_to_project(@previous_project, "&laquo; #{@previous_project.shortened_name}".html_safe) if @previous_project
-      html << " | " if @previous_project && @next_project
-      html << link_to_project(@next_project, "#{@next_project.shortened_name} &raquo;".html_safe) if @next_project
-      html.html_safe
+      links = []
+      links << link_to_project(@previous_project, "« #{@previous_project.shortened_name}") if @previous_project
+      links << link_to_project(@next_project, "#{@next_project.shortened_name} »") if @next_project
+      safe_join(links, " | ")
     end
   end
 
@@ -28,7 +27,7 @@ module ProjectsHelper
     next_project = ""
     prev_project = content_tag(:li, link_to_project_mobile(@previous_project, "5", @previous_project.shortened_name), :class => "prev") if @previous_project
     next_project = content_tag(:li, link_to_project_mobile(@next_project, "6", @next_project.shortened_name), :class => "next") if @next_project
-    return content_tag(:ul, "#{prev_project}#{next_project}".html_safe, :class => "next-prev-project")
+    content_tag(:ul, safe_join([prev_project, next_project]), :class => "next-prev-project")
   end
 
   def project_summary(project)

@@ -34,7 +34,7 @@ var <%=object_name%> = {
       <%=object_name%>.remove_project_edit_form();
       <%=object_name%>.update_and_show_project_settings();
       TracksForm.set_project_name_and_default_project_name("<%= escape_javascript(@project.name)%>");
-      $("h2 span#project_name").html("<%= escape_javascript(@project.name)%>");
+      $("h2 span#project_name").text("<%= escape_javascript(@project.name).html_safe %>");
       <% if @project.default_context %>
         TracksForm.set_context_name_and_default_context_name("<%= escape_javascript(@project.default_context.name)%>");
       <% end %>
@@ -86,7 +86,7 @@ var <%=object_name%> = {
       return "<%= source_view_is_one_of(:project_list, :review) ? js_render('project_listing', {:suppress_drag_handle => source_view_is(:review)}, @project) : "" %>";
     },
     html_for_sidebar: function() {
-      return "<%= source_view_is(:project) ? escape_javascript(render(:template => 'sidebar/sidebar.html.erb')) : "" %>";
+      return "<%= source_view_is(:project) ? escape_javascript(render(template: 'sidebar/sidebar', formats: [:html])) : "" %>";
     },
     html_for_project_settings: function() {
       return "<%= source_view_is(:project) ? js_render('project_settings', {}, @project) : "" %>";

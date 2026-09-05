@@ -345,6 +345,6 @@ class ProjectsController < ApplicationController
   private
 
   def project_params
-    params.require(:project).permit(:name, :position, :user_id, :description, :state, :default_context_id, :default_tags)
+    params.require(:project).permit(:name, :position, :description, :state, :default_context_id, :default_tags)
   end
 end

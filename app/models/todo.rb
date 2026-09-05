@@ -106,12 +106,25 @@ class Todo < ApplicationRecord
   validates :context, presence: true
 
   validate :check_show_from_in_future
+  validate :container_belongs_to_user
 
   def check_show_from_in_future
     if show_from_changed? # only check on change of show_from
       if show_from.present? && (show_from < user.date)
         errors.add("show_from", I18n.t('models.todo.error_date_must_be_future'))
       end
+    end
+  end
+
+  def container_belongs_to_user
+    return if user.nil?
+
+    if context_id.present? && !Context.exists?(id: context_id, user_id: user_id)
+      errors.add(:context, "is not associated with this user")
+    end
+
+    if project_id.present? && !Project.exists?(id: project_id, user_id: user_id)
+      errors.add(:project, "is not associated with this user")
     end
   end
 
@@ -315,8 +328,9 @@ class Todo < ApplicationRecord
     if value.is_a? Context
       self.original_context = (value)
     else
-      c = Context.where(:name => value[:name]).first
-      c = Context.create(value) if c.nil?
+      relation = user ? user.contexts : Context
+      c = relation.where(:name => value[:name]).first
+      c = relation.create(value) if c.nil?
       self.original_context = (c)
     end
   end
@@ -331,8 +345,9 @@ class Todo < ApplicationRecord
     if value.is_a? Project
       self.original_project = (value)
     elsif !(value.nil? || value.is_a?(NullProject))
-      p = Project.where(:name => value[:name]).first
-      p = Project.create(value) if p.nil?
+      relation = user ? user.projects : Project
+      p = relation.where(:name => value[:name]).first
+      p = relation.create(value) if p.nil?
       self.original_project = (p)
     else
       self.original_project = value
