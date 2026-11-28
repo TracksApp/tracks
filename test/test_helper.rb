@@ -48,6 +48,10 @@ class ActiveSupport::TestCase
     assert_equal date1.strftime("%d-%m-%y"), date2.strftime("%d-%m-%y")
   end
 
+  # Matches one JavaScript string literal, honoring backslash escapes, so that
+  # an escaped quote inside the value (`"Say \"hi\""`) does not end the match.
+  JS_STRING_LITERAL = /(['"])((?:\\.|(?!\1).)*)\1/m
+
   # Returns the string argument of the first `some_receiver.<method_name>('...')`
   # (or `("...")`) call in +body+, with JavaScript string escapes undone, so that
   # tests can compare it with the original, unescaped value. Values that are
@@ -55,9 +59,24 @@ class ActiveSupport::TestCase
   # "O\&#39;Brien") come back with the HTML entity still in place, which is what
   # makes them detectable.
   def js_string_argument(body, method_name)
-    match = body.match(/#{Regexp.escape(method_name)}\((['"])(.*?)\1\)/m)
+    match = body.match(/#{Regexp.escape(method_name)}\(\s*#{JS_STRING_LITERAL}/m)
     return nil if match.nil?
-    match[2].gsub(/\\(.)/, '\1')
+    js_unescape(match[2])
+  end
+
+  # Returns every string argument of the first `some_receiver.<method_name>(...)`
+  # call in +body+, with escapes undone. Use this when the string is not the
+  # first argument, e.g. `add_spec('12', "...")`.
+  def js_string_arguments(body, method_name)
+    # (?<!function ) skips the definition (`function add_spec(id, spec) {...}`)
+    # so only a call's argument list is picked up.
+    arguments = body[/(?<!function )#{Regexp.escape(method_name)}\((.*?)\)\s*;/m, 1]
+    return [] if arguments.nil?
+    arguments.scan(JS_STRING_LITERAL).map { |_quote, value| js_unescape(value) }
+  end
+
+  def js_unescape(value)
+    value.gsub(/\\(.)/, '\1')
   end
 end
 

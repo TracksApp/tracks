@@ -395,6 +395,22 @@ class TodosControllerTest < ActionController::TestCase
     assert_response 200
   end
 
+  def test_edit_form_does_not_html_escape_dependency_specifications
+    login_as(:admin_user)
+    # A dependency spec is rendered into a JavaScript string on the edit form,
+    # and one with an apostrophe in it used to arrive as &#39;
+    project = projects(:timemachine)
+    project.update!(:name => "Sylvia's wedding")
+    predecessor = todos(:buy_shares)
+    successor = todos(:email_broker)
+
+    get :edit, xhr: true, params: { :id => successor.id }
+
+    assert_response 200
+    assert_includes js_string_arguments(response.body, "add_spec"),
+                    predecessor.reload.specification
+  end
+
   def test_update_todo_project
     t = Todo.find(1)
     login_as(:admin_user)
