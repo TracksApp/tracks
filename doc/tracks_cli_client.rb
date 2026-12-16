@@ -1,7 +1,6 @@
 #!/usr/bin/env ruby
 
 # CLI ruby client for Tracks: rails application for GTD methodology (First author: Vitalie Lazu <vitalie.lazu@gmail.com>)
-# http://www.getontracks.org/development/
 # You need to set ENV['GTD_LOGIN'], ENV['GTD_PASSWORD']
 # and set GTD_TODOS_URL to your tracks install. It defaults to 'http://localhost:3000/todos.xml'
 #

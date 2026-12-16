@@ -20,6 +20,7 @@ gem 'sanitize', '~> 7.0'
 gem 'tracks-chartjs-ror'
 gem 'will_paginate'
 
+gem 'csv'
 gem 'rexml'
 
 # Use --without <group> argument to skip unnecessary drivers

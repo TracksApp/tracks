@@ -361,8 +361,7 @@ New features:
 14. Support for adding Tracks as a GMail Widget with instructions on the
     Integrations page
 15. Tracks now supports internationalization. First translations are German and
-    Dutch. See http://www.getontracks.org/wiki/Translating-Tracks if you'd like
-    to help translate Tracks to other languages
+    Dutch.
 
 Under the hood
 1. All js is migrated to jQuery and most ui-widgets are migrated to jQuery-UI
