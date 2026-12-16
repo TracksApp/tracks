@@ -39,6 +39,43 @@ class ContextsControllerTest < ActionController::TestCase
     assert_response 200
   end
 
+  def test_get_edit_form_does_not_find_another_users_context
+    login_as(:other_user)
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      get :edit, xhr: true, params: { :id => contexts(:errand).id }
+    end
+  end
+
+  def test_get_edit_form_does_not_find_a_missing_context
+    login_as(:admin_user)
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      get :edit, xhr: true, params: { id: Context.maximum(:id) + 1 }
+    end
+  end
+
+  def test_update_does_not_change_another_users_context
+    login_as(:other_user)
+    context = contexts(:errand)
+    original_name = context.name
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      put :update, xhr: true, params: { id: context.id, context: { name: 'Renamed' } }
+    end
+    assert_equal original_name, context.reload.name
+  end
+
+  def test_destroy_does_not_delete_another_users_context
+    login_as(:other_user)
+    context = contexts(:errand)
+
+    assert_raises(ActiveRecord::RecordNotFound) do
+      delete :destroy, xhr: true, params: { id: context.id }
+    end
+    assert Context.exists?(context.id)
+  end
+
   def test_create_context_via_ajax_increments_number_of_context
     login_as :other_user
     assert_ajax_create_increments_count '@newcontext'
