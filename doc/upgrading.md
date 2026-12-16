@@ -20,6 +20,15 @@
    $ docker run --link postgres:db --rm -t tracks bin/rake db:migrate
 ```
 
+## Removing previously staged CSV uploads
+
+When deploying the CSV import security fix, remove `public/uploads/csv/` from
+the previous installation's web root, including any mounted copy. Move it
+outside all web-served directories if you need to retain it. The application
+now stages CSV imports outside the web root, but web servers can still serve
+files left in the old directory. Verify that `/uploads/csv/` files are no longer
+served and restart any pending CSV imports from the upload step.
+
 ## Upgrading from Tracks 2.4.2 to 2.5.0
 
 * If you're using the Docker Compose environment and want to run the commands in
