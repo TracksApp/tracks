@@ -179,21 +179,37 @@ class User < ApplicationRecord
     self.token = Digest::SHA1.hexdigest "#{Time.zone.now.to_i}#{rand}"
   end
 
-  def remember_token?
-    remember_token_expires_at && Time.zone.now.utc < remember_token_expires_at
+  def self.restore_remembered_user(token)
+    return unless token.is_a?(String) && token.match?(/\Av2_[0-9a-f]{64}\z/)
+
+    matching_token = where(remember_token_digest: Digest::SHA256.hexdigest(token))
+    user = matching_token.first
+    return unless user
+
+    now = Time.current
+    expires_at = 2.weeks.since(now)
+    renewed = matching_token.where(id: user.id)
+      .where("remember_token_expires_at > ?", now)
+      .update_all(remember_token_expires_at: expires_at, updated_at: now)
+    return unless renewed == 1
+
+    user.remember_token_expires_at = expires_at
+    user
   end
 
-  # These create and unset the fields required for remembering users between browser closes
   def remember_me
-    self.remember_token_expires_at = 2.weeks.from_now.utc
-    self.remember_token ||= Digest::SHA1.hexdigest("#{login}--#{remember_token_expires_at}")
-    save
+    token = "v2_#{SecureRandom.hex(32)}"
+    update!(
+      remember_token_digest: Digest::SHA256.hexdigest(token),
+      remember_token_expires_at: 2.weeks.from_now
+    )
+    token
   end
 
   def forget_me
-    self.remember_token_expires_at = nil
-    self.remember_token            = nil
-    save
+    return if destroyed?
+
+    update_columns(remember_token_digest: nil, remember_token_expires_at: nil, updated_at: Time.current)
   end
 
   def password_matches?(pass)

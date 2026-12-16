@@ -4,6 +4,11 @@ class UsersController < ApplicationController
   skip_before_action :login_required, :only => [:new, :create]
   prepend_before_action :login_optional, :only => [:new, :create]
 
+  XML_USER_FIELDS = %w[
+    id login is_admin first_name last_name auth_type open_id_url email
+    created_at updated_at last_login_at
+  ].freeze
+
   # GET /users GET /users.xml
   def index
     respond_to do |format|
@@ -20,8 +25,9 @@ class UsersController < ApplicationController
         store_location
       end
       format.xml do
-        @users = User.order(order_by)
-        render :xml => @users.to_xml(:root => :users, :except => [:password])
+        xml_order = XML_USER_FIELDS.include?(order_by) ? order_by : "login"
+        @users = User.order(xml_order)
+        render :xml => @users.to_xml(:root => :users, :only => XML_USER_FIELDS)
       end
     end
   end
@@ -29,7 +35,7 @@ class UsersController < ApplicationController
   # GET /users/id GET /users/id.xml
   def show
     @user = User.find(params[:id])
-    render :xml => @user.to_xml(:root => :user, :except => [:password])
+    render :xml => @user.to_xml(:root => :user, :only => XML_USER_FIELDS)
   end
 
   # GET /users/new

@@ -71,7 +71,9 @@ class LoginControllerTest < ActionController::TestCase
   
   def test_should_remember_me
     post :login, params: { :user_login => 'jane', :user_password => 'sesame', :user_noexpiry => "on" }
-    assert_not_nil @response.cookies["auth_token"]
+    token = @response.cookies.fetch("auth_token")
+    assert_equal Digest::SHA256.hexdigest(token), users(:other_user).reload.remember_token_digest
+    assert_match(/httponly/i, @response.headers.fetch("Set-Cookie").to_s)
   end
   
   def test_should_not_remember_me
@@ -80,22 +82,25 @@ class LoginControllerTest < ActionController::TestCase
   end
   
   def test_should_delete_token_on_logout
+    token = users(:other_user).remember_me
     login_as :other_user
     get :logout
     assert_nil @response.cookies["auth_token"]
+    assert_nil User.restore_remembered_user(token)
   end
   
   def test_should_login_with_cookie
-    users(:other_user).remember_me
-    @request.cookies["auth_token"] = auth_token_cookie_for(:other_user)
+    token = users(:other_user).remember_me
+    @request.cookies["auth_token"] = token
     get :login
     assert @controller.send(:logged_in?)
+    assert_equal token, @response.cookies["auth_token"]
   end
   
   def test_should_fail_expired_cookie_login
-    users(:other_user).remember_me
+    token = users(:other_user).remember_me
     users(:other_user).update_attribute :remember_token_expires_at, 5.minutes.ago.utc
-    @request.cookies["auth_token"] = auth_token_cookie_for(:other_user)
+    @request.cookies["auth_token"] = token
     get :login
     assert !@controller.send(:logged_in?)
   end
@@ -128,10 +133,4 @@ class LoginControllerTest < ActionController::TestCase
     assert_equal users(:other_user).prefs, @controller.prefs
   end
   
-  private
-  
-  def auth_token_cookie_for(user)
-    users(user).remember_token
-  end
-    
 end

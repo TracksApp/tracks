@@ -289,15 +289,15 @@ class UserTest < ActiveSupport::TestCase
 
   def test_should_set_remember_token
     users(:other_user).remember_me
-    assert_not_nil users(:other_user).remember_token
+    assert_not_nil users(:other_user).remember_token_digest
     assert_not_nil users(:other_user).remember_token_expires_at
   end
 
   def test_should_unset_remember_token
     users(:other_user).remember_me
-    assert_not_nil users(:other_user).remember_token
+    assert_not_nil users(:other_user).remember_token_digest
     users(:other_user).forget_me
-    assert_nil users(:other_user).remember_token
+    assert_nil users(:other_user).remember_token_digest
   end
 
   def test_password_matches
@@ -335,28 +335,51 @@ class UserTest < ActiveSupport::TestCase
     assert_equal "3,2,1", u.projects.reload.map(&:id).join(",")
   end
 
-  def test_remember_token
-    u = users(:admin_user)
-    assert_nil u.remember_token
-    assert_nil u.remember_token_expires_at
+  def test_remembered_user_renews_until_expired
+    user = users(:admin_user)
+    now = Time.zone.local(2026, 1, 1)
+    token = nil
+    travel_to(now) { token = user.remember_me }
 
-    # set token on 2013-feb-28
-    travel_to Time.local(2013, 2, 28) do
-      u.remember_me
-      assert_not_nil u.remember_token_expires_at
-
-      assert u.remember_token?
+    travel_to(now + 5.days) do
+      restored = User.restore_remembered_user(token)
+      assert_equal user, restored
+      assert_equal 2.weeks.from_now, restored.remember_token_expires_at
+      assert_equal Digest::SHA256.hexdigest(token), user.reload.remember_token_digest
     end
 
-    # token should be valid after 5 days
-    travel_to Time.local(2013, 3, 5) do
-      assert u.remember_token?
+    travel_to(now + 19.days) do
+      assert_nil User.restore_remembered_user(token)
+    end
+  end
+
+  def test_replaced_and_revoked_remember_tokens_cannot_restore_a_session
+    user = users(:admin_user)
+    old_token = user.remember_me
+    token = user.remember_me
+    assert_not_equal old_token, token
+    assert_nil User.restore_remembered_user(old_token)
+    assert_nil User.restore_remembered_user(user.remember_token_digest)
+    assert_nil User.restore_remembered_user(SecureRandom.hex(20))
+
+    user.forget_me
+    assert_nil User.restore_remembered_user(token)
+    assert_nil user.reload.remember_token_expires_at
+  end
+
+  def test_remember_token_revoked_during_lookup_is_not_renewed
+    user = users(:admin_user)
+    token = user.remember_me
+    revoke_after_lookup = lambda do |_name, _start, _finish, _id, payload|
+      sql = payload.fetch(:sql)
+      user.forget_me if sql.start_with?("SELECT") && sql.include?("remember_token_digest")
     end
 
-    # token should not be valid after more than 2 weeks
-    travel_to Time.local(2013, 3, 28) do
-      assert !u.remember_token?
+    ActiveSupport::Notifications.subscribed(revoke_after_lookup, "sql.active_record") do
+      assert_nil User.restore_remembered_user(token)
     end
+    assert_nil user.reload.remember_token_digest
+    assert_nil user.remember_token_expires_at
   end
 
   def test_count_todos_by_group
