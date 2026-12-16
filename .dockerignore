@@ -7,3 +7,5 @@ features
 log
 public/assets
 tmp
+
+.env

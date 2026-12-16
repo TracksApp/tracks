@@ -17,6 +17,7 @@ services:
       DATABASE_NAME: $DATABASE_NAME
       DATABASE_USERNAME: root
       DATABASE_PASSWORD_EMPTY: 1
+      SECRET_KEY_BASE:
     volumes:
       - ${VOLUME:-.}:/app:Z
       - ${VOLUME:-.}/config/database.docker.yml:/app/config/database.yml:Z
