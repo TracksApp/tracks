@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby: ["3.2", "3.3"]
+        ruby: ["3.3", "3.4"]
         db: [sqlite, mysql, postgres]
     steps:
       - uses: actions/checkout@v1
