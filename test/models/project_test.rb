@@ -181,7 +181,7 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal 40, p.shortened_name.length
     assert_equal "project"*5+"pr...", p.shortened_name
 
-    assert p.shortened_name.html_safe?
+    assert_not p.shortened_name.html_safe?
   end
 
   def test_note_count

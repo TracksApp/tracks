@@ -20,6 +20,24 @@ class NotesControllerTest < ActionController::TestCase
     assert count+1, users(:admin_user).notes.reload.count
   end
 
+  def test_create_note_rejects_project_from_another_user
+    login_as :other_user
+    victim_project = projects(:timemachine)
+
+    assert_no_difference 'Note.count' do
+      post :create, params: {
+        note: {
+          body: "cross user note should fail",
+          project_id: victim_project.id
+        },
+        format: :xml
+      }
+    end
+
+    assert_not victim_project.notes.where(body: "cross user note should fail").exists?
+    assert_response 404
+  end
+
   def test_update_note
     login_as :admin_user
 
@@ -28,6 +46,26 @@ class NotesControllerTest < ActionController::TestCase
     refute_equal "test", note.body
     post :update, params: { id: note.id, note: {body: "test"}, format: :js }
     assert_equal "test", note.reload.body
+  end
+
+  def test_update_note_rejects_project_from_another_user
+    login_as :admin_user
+    note = users(:admin_user).notes.first
+    original_project_id = note.project_id
+    other_project = projects(:attendrailsconf)
+
+    post :update, params: {
+      id: note.id,
+      note: {
+        body: "updated body",
+        project_id: other_project.id
+      },
+      format: :js
+    }
+
+    note.reload
+    assert_equal original_project_id, note.project_id
+    assert_not_equal "updated body", note.body
   end
 
   def test_destroy_note

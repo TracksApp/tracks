@@ -239,6 +239,30 @@ class TodoXmlApiTest < ActionDispatch::IntegrationTest
     assert_equal 1, @user.projects.where("projects.name" => projects(:timemachine).name).count # no duplication of project
   end
 
+  def test_post_create_todo_with_nested_names_does_not_use_another_users_containers
+    other_user = users(:other_user)
+
+    authenticated_post_xml_to_todo_create "
+<todo>
+  <description>cross user nested XML should stay with requester</description>
+  <context>
+    <name>#{contexts(:agenda).name}</name>
+  </context>
+  <project>
+    <name>#{projects(:timemachine).name}</name>
+  </project>
+</todo>", other_user.login, "sesame"
+
+    assert_response :success
+    todo = other_user.todos.where(:description => "cross user nested XML should stay with requester").first
+    assert_not_nil todo
+    assert_equal other_user.id, todo.user_id
+    assert_equal other_user.id, todo.context.user_id
+    assert_equal other_user.id, todo.project.user_id
+    assert_not_equal contexts(:agenda).id, todo.context_id
+    assert_not_equal projects(:timemachine).id, todo.project_id
+  end
+
   def test_post_create_todo_with_wrong_project_and_context_id
     authenticated_post_xml_to_todo_create "
 <todo>

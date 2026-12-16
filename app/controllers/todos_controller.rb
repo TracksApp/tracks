@@ -425,6 +425,8 @@ class TodosController < ApplicationController
     @original_item = current_user.todos.build(@todo.attributes)  # create a (unsaved) copy of the original todo
     @original_item_due_id = get_due_id_for_calendar(@original_item.due)
 
+    verify_update_containers
+
     update_tags
     update_project
     update_context
@@ -1180,6 +1182,14 @@ end
       params["todo"]["context_id"] = @context.id
       @context_changed = @original_item.context_id != params["todo"]["context_id"] = @context.id
     end
+  end
+
+  def verify_update_containers
+    attributes = params.require(:todo)
+    project_id = attributes[:project_id]
+    context_id = attributes[:context_id]
+    current_user.projects.find(project_id) if project_id.present?
+    current_user.contexts.find(context_id) if context_id.present?
   end
 
   def update_tags

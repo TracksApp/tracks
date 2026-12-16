@@ -54,6 +54,51 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_ajax_create_increments_count 'My New Project'
   end
 
+  def test_create_project_ignores_user_id_param
+    login_as :other_user
+
+    post :create, xhr: true, params: {
+      :project => {
+        :name => 'Project ownership injection attempt',
+        :user_id => users(:admin_user).id
+      }
+    }
+
+    project = Project.find_by!(:name => 'Project ownership injection attempt')
+    assert_equal users(:other_user), project.user
+  end
+
+  def test_update_project_ignores_user_id_param
+    login_as :other_user
+    project = projects(:attendrailsconf)
+
+    post :update, xhr: true, params: {
+      :id => project.to_param,
+      :project => {
+        :name => project.name,
+        :description => project.description,
+        :user_id => users(:admin_user).id
+      }
+    }
+
+    assert_equal users(:other_user), project.reload.user
+  end
+
+  def test_update_project_page_sets_the_name_as_text
+    login_as :other_user
+    project = projects(:attendrailsconf)
+    name = '<b>Renamed project</b>'
+
+    put :update, xhr: true, params: {
+      id: project.to_param, wants_render: 'true', _source_view: 'project',
+      project: { name: name }
+    }
+
+    assert_response :success
+    assert_equal name, project.reload.name
+    assert_includes response.body, '$("h2 span#project_name").text('
+  end
+
   def test_todo_is_hidden_after_hiding_project
     p = projects(:timemachine)
     todos = p.todos.active
