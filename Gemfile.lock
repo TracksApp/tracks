@@ -96,7 +96,7 @@ GEM
     base64 (0.3.0)
     bcrypt (3.1.22)
     benchmark (0.5.0)
-    bigdecimal (4.1.2)
+    bigdecimal (4.1.4)
     bootstrap-sass (3.4.1)
       autoprefixer-rails (>= 5.2.1)
       sassc (>= 2.0.0)
@@ -107,7 +107,7 @@ GEM
     byebug (13.0.0)
       reline (>= 0.6.0)
     cgi (0.5.2)
-    climate_control (0.2.0)
+    climate_control (1.2.0)
     codeclimate-test-reporter (1.0.9)
       simplecov (<= 0.13)
     coffee-rails (5.0.0)
@@ -118,7 +118,7 @@ GEM
       execjs
     coffee-script-source (1.12.2)
     concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
+    connection_pool (3.0.3)
     crass (1.0.7)
     csv (3.3.7)
     dartsass-sprockets (3.2.1)
@@ -136,7 +136,7 @@ GEM
     date (3.5.0)
     diff-lcs (1.6.2)
     docile (1.1.5)
-    drb (2.2.3)
+    drb (2.3.0)
     erb (5.1.3)
     erubi (1.13.1)
     execjs (2.10.0)
@@ -193,12 +193,12 @@ GEM
       rexml (>= 3.4.4)
     kramdown-parser-gfm (1.1.0)
       kramdown (~> 2.0)
-    kt-paperclip (7.2.0)
+    kt-paperclip (8.0.1)
       activemodel (>= 4.2.0)
       activesupport (>= 4.2.0)
-      marcel (~> 1.0.1)
+      marcel (>= 1.0.1)
       mime-types
-      terrapin (~> 0.6.0)
+      terrapin (>= 0.6.0)
     language_server-protocol (3.17.0.5)
     libv8-node (24.12.0.1)
     lint_roller (1.1.0)
@@ -216,12 +216,13 @@ GEM
       net-imap
       net-pop
       net-smtp
-    marcel (1.0.4)
+    marcel (1.2.1)
     mcp (0.9.1)
       json-schema (>= 4.1)
-    mime-types (3.4.1)
-      mime-types-data (~> 3.2015)
-    mime-types-data (3.2023.0218.1)
+    mime-types (3.7.1)
+      logger
+      mime-types-data (~> 3.2025, >= 3.2025.0507)
+    mime-types-data (3.2026.1209)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     mini_racer (0.21.0)
@@ -412,8 +413,8 @@ GEM
     superfish-rails (1.6.0.1)
     terminal-table (4.0.0)
       unicode-display_width (>= 1.1.1, < 4)
-    terrapin (0.6.0)
-      climate_control (>= 0.0.3, < 1.0)
+    terrapin (1.1.1)
+      climate_control
     terser (1.2.6)
       execjs (>= 0.3.0, < 3)
     thor (1.5.0)
@@ -470,7 +471,7 @@ DEPENDENCIES
   jquery-rails (~> 4.6)
   jquery-ui-rails (~> 8.0.0)
   jquery_block_ui
-  kt-paperclip (~> 7.2)
+  kt-paperclip (~> 8.0)
   listen
   mini_racer
   minitest-stub-const
