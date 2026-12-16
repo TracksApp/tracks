@@ -3,7 +3,7 @@ name: 'Build latest'
 on:
   push:
     branches:
-    - master
+    - main
 
 jobs:
   build-and-publish-latest:
@@ -39,7 +39,7 @@ jobs:
           push: true
           tags: |
             tracksapp/tracks:latest
-            tracksapp/tracks:master
+            tracksapp/tracks:main
             ghcr.io/tracksapp/tracks:latest
 
 #          platforms: linux/amd64,linux/arm64
