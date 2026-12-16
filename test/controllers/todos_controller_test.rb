@@ -274,10 +274,23 @@ class TodosControllerTest < ActionController::TestCase
   end
 
   def test_create_deferred_todo
-    original_todo_count = Todo.count
     login_as(:admin_user)
-    put :create, params: { :_source_view => 'todo', "context_name"=>"library", "project_name"=>"Build a working time machine", "todo"=>{"notes"=>"", "description"=>"Call Warren Buffet to find out how much he makes per day", "due"=>"30/11/2026", 'show_from' => '30/10/2026'}, "tag_list"=>"foo bar" }
-    assert_equal original_todo_count + 1, Todo.count
+    preferences = users(:admin_user).prefs
+
+    assert_difference -> { Todo.deferred.count }, 1 do
+      put :create, params: {
+        _source_view: 'todo',
+        context_name: 'library',
+        project_name: 'Build a working time machine',
+        todo: {
+          notes: '',
+          description: 'Call Warren Buffet to find out how much he makes per day',
+          due: preferences.format_date(2.weeks.from_now),
+          show_from: preferences.format_date(1.week.from_now)
+        },
+        tag_list: 'foo bar'
+      }
+    end
   end
 
   def test_add_multiple_todos

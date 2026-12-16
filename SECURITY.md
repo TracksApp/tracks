@@ -6,10 +6,7 @@ Only the most recent stable version is supported.
 
 ## Reporting a vulnerability
 
-Please report any security issues via email to security@getontracks.org.
-If you don't get a reply for your email, resend the email after one week.
-If there's still no reply, open an issue in the issue queue but *do not
-disclose the details* in the issue, only ask about the reply and status.
+Please report any security issues via GitHub or email to security@taskitin.fi.
 
 You can (and should) encrypt the email you send with OpenGPG key
 0x8af45b6854414d2d, which you can find for example in pool.sks-keyservers.net.
@@ -51,6 +48,39 @@ Security advisories are published for security vulnerabilities that
 * Are exploitable either without logging in or without admin privileges, and
 * Affect either the whole instance or other users than the one running the
   exploit.
+
+### Security advisory format
+
+Publish through GitHub Security Advisories and write for users and instance
+administrators. Use a title that names the vulnerability and its main impact.
+Keep severity ratings and version numbers in GitHub's structured fields.
+
+Use these three headings in order.
+
+- **Summary** — Briefly describe the affected functionality and what could
+  happen. Bold significant mitigating factors, such as when default settings
+  are unaffected or only multi-user installations are affected.
+- **Impact and prerequisites** — State the confirmed consequences and the
+  conditions for exploitation, including required privileges, configuration,
+  or user interaction where relevant. Label unverified consequences.
+- **Remediation** — Explain how to upgrade and what administrators must do
+  manually, such as rotating secrets or invalidating tokens. Include available
+  workarounds and say whether each resolves the issue or reduces exposure.
+
+Add these optional sections when they help readers understand or act on the
+advisory.
+
+- **Technical details** — Use when the root cause or implementation needs
+  more explanation to understand the impact or prerequisites.
+- **Workarounds** — Use when an alternative to upgrading needs more detail
+  than fits under Remediation.
+- **References** — Use to link to relevant fixes, documentation, or related
+  advisories.
+- **Acknowledgements** — Use when GitHub's structured credits cannot capture
+  a contribution. Obtain consent before publishing additional attribution.
+
+Use GitHub's structured fields for severity and CVSS, affected and patched
+versions, CVE and CWE identifiers, and contributor credits.
 
 ## Other vulnerabilities
 
