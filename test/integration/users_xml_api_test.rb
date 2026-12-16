@@ -80,19 +80,21 @@ class UsersXmlApiTest < ActionDispatch::IntegrationTest
   end
 
   def test_get_users_as_xml
+    users(:other_user).remember_me
     get '/users.xml', params: {}, headers: basic_auth_headers()
     assert_response :success
     assert_select 'users' do
       assert_select 'user', count: 5
     end
-    assert_select 'password', false
+    assert_select 'password, crypted-password, token, remember-token, remember-token-digest, remember-token-expires-at', false
   end
 
   def test_get_user_as_xml
+    users(:other_user).remember_me
     get "/users/#{users(:other_user).id}.xml", params: {}, headers: basic_auth_headers()
     assert_response :success
     assert_select 'user'
-    assert_select 'password', false
+    assert_select 'password, crypted-password, token, remember-token, remember-token-digest, remember-token-expires-at', false
   end
 
   def test_get_email_user_as_xml
@@ -100,7 +102,17 @@ class UsersXmlApiTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'user'
     assert_select 'email'
-    assert_select 'password', false
+    assert_select 'password, crypted-password, token, remember-token, remember-token-digest, remember-token-expires-at', false
+  end
+
+  def test_user_xml_requires_admin_access
+    paths = ['/users.xml', "/users/#{users(:other_user).id}.xml"]
+    paths.each do |path|
+      get path
+      assert_response :unauthorized
+      get path, headers: basic_auth_headers(users(:other_user).login, 'sesame')
+      assert_response :unauthorized
+    end
   end
 
   private

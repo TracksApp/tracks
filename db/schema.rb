@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_08_20_000743) do
+ActiveRecord::Schema.define(version: 2026_12_16_000000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -221,13 +221,14 @@ ActiveRecord::Schema.define(version: 2020_08_20_000743) do
     t.string "last_name"
     t.string "auth_type", default: "database", null: false
     t.string "open_id_url"
-    t.string "remember_token"
+    t.string "remember_token_digest"
     t.datetime "remember_token_expires_at"
     t.string "email"
     t.datetime "created_at"
     t.datetime "updated_at"
     t.datetime "last_login_at"
     t.index ["login"], name: "index_users_on_login"
+    t.index ["remember_token_digest"], name: "index_users_on_remember_token_digest", unique: true
   end
 
 end

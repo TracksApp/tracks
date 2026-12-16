@@ -63,8 +63,8 @@ class LoginController < ApplicationController
     notify :notice, "Login successful: session #{msg}"
     cookies[:tracks_login] = { :value => @user.login, :expires => Time.zone.now + 1.year, :secure => SITE_CONFIG['secure_cookies'] }
     unless should_expire_sessions?
-      @user.remember_me
-      cookies[:auth_token] = { :value => @user.remember_token, :expires => @user.remember_token_expires_at, :secure => SITE_CONFIG['secure_cookies'] }
+      token = @user.remember_me
+      write_remember_cookie(token, @user.remember_token_expires_at)
     end
     redirect_back_or_home
   end

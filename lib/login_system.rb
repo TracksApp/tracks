@@ -59,14 +59,22 @@ module LoginSystem
   def login_from_cookie
     return unless cookies[:auth_token] && !logged_in?
     token = cookies[:auth_token]
-    user = User.where(:remember_token => token).first
-    if user && user.remember_token?
-      session['user_id'] = user.id
-      set_current_user(user)
-      current_user.remember_me
-      cookies[:auth_token] = { :value => current_user.remember_token, :expires => current_user.remember_token_expires_at, :secure => SITE_CONFIG['secure_cookies'] }
-      flash[:notice] = t('login.successful')
-    end
+    user = User.restore_remembered_user(token)
+    return unless user
+
+    session['user_id'] = user.id
+    set_current_user(user)
+    write_remember_cookie(token, user.remember_token_expires_at)
+    flash[:notice] = t('login.successful')
+  end
+
+  def write_remember_cookie(token, expires_at)
+    cookies[:auth_token] = {
+      value: token,
+      expires: expires_at,
+      httponly: true,
+      secure: SITE_CONFIG['secure_cookies']
+    }
   end
 
   def login_or_feed_token_required
