@@ -27,3 +27,5 @@ nbproject
 rerun.txt
 tags
 .use-docker
+
+/.env

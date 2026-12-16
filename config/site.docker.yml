@@ -12,15 +12,8 @@ secure_cookies: false
 
 # Your secret key for verifying the integrity of signed cookies.
 # If you change this key, all old signed cookies will become invalid!
-# Make sure the secret is at least 30 characters and all random,
-# no regular words or you'll be exposed to dictionary attacks.
-#
-# if you want a nice random key, run this from the tracks directory and
-# copy-and-paste the result:
-#
-#   rake secret
-#
-secret_token: "secret"
+# Set SECRET_KEY_BASE in the environment for production.
+# Existing deployments can also use a private secret_token here.
 
 # Set to true when your application is running with https
 force_ssl: false

@@ -14,15 +14,16 @@ You can easily run Tracks using Docker Compose. This option mounts the repositor
 ```
    $ touch .use-docker
 ```
-4. On the installation run the following command:
+4. For production, generate a secret once and save it in the project's `.env` file as `SECRET_KEY_BASE=<generated value>`. Keep this file private and out of version control. To generate the value, run `openssl rand -hex 64`.
+5. On the installation run the following command:
 ```
    $ ./script/setup
 ```
-5. Run the server using the following command:
+6. Run the server using the following command:
 ```
    $ ./script/server
 ```
-6. You should now be able to access Tracks in http://localhost:3000
+7. You should now be able to access Tracks in http://localhost:3000
 
 Note: If you've previously used the Tracks docker-compose installation with a
 directory of the same name, the old database might still exist which prevents
@@ -65,17 +66,20 @@ Tracks container. In future there should be an official image in Docker Hub. You
    postgres=# CREATE USER tracks WITH ENCRYPTED PASSWORD 'password-goes-here';
    postgres=# CREATE DATABASE tracks OWNER=tracks;
 ```
-4. Install the schema
+4. Generate a secret once with `openssl rand -hex 64` and save it in your deployment configuration. Export the saved value as `SECRET_KEY_BASE` in your shell before running the schema and server commands below.
+5. Install the schema
 ```
-   $ docker run --link mariadb:db --rm -t tracks bin/rake db:reset
-   $ docker run --link postgres:db --rm -t tracks bin/rake db:reset
+   $ docker run -e SECRET_KEY_BASE --link mariadb:db --rm -t tracks bin/rake db:reset
+   $ docker run -e SECRET_KEY_BASE --link postgres:db --rm -t tracks bin/rake db:reset
 ```
-5. Start the Tracks server:
+6. Start the Tracks server:
 ```
-   $ docker run -d -p 3000:3000 --name tracks --link mariadb:db -t tracks
-   $ docker run -d -p 3000:3000 --name tracks --link postgres:db -t tracks
+   $ docker run -e SECRET_KEY_BASE -d -p 3000:3000 --name tracks --link mariadb:db -t tracks
+   $ docker run -e SECRET_KEY_BASE -d -p 3000:3000 --name tracks --link postgres:db -t tracks
 ```
-6. You should now be able to access Tracks in http://localhost:3000
+7. You should now be able to access Tracks in http://localhost:3000
+
+Use the same secret across restarts and replicas. If upgrading a deployment that used a shipped default secret, replace it before restarting. Changing the key signs out existing sessions.
 
 ## Environmental variables in the Docker image
 
@@ -181,7 +185,7 @@ Tracks is built upon a number of Ruby libraries (known as ‘gems’). The Bundl
    * If you are using MySQL the `adapter:` line should read `adapter: mysql2`, `host: localhost` (in the majority of cases), and your username and password should match those you assigned when you created the database. 
    * If you are using PostgreSQL, set the line to `adapter: postgresql` and adjust host, username and password as appropriate.
    * If you are using SQLite3, you should have only two lines under the production section: `adapter: sqlite3` and `database: db/tracks.db`.
-5. Open the file `config/site.yml`, and read through the settings to make sure that they suit your setup. In most cases, all you need to change are the `secret_token`, the administrator email address (`admin_email`), and the time zone setting. For the time zone setting you can use the command `bundle exec rake time:zones:local` to see all available timezones on your machine
+5. Review `config/site.yml`, including `admin_email` and the time zone. Run `bundle exec rake time:zones:local` to list available time zones. For production, generate a key once with `bin/rails secret` and supply it through `SECRET_KEY_BASE`, Rails credentials, or a private `secret_token` in `config/site.yml`. Make the key available to production setup commands as well as the server.
 6. If you are using Windows, you may need to check the ‘shebang’ lines (`#!/usr/bin/env ruby`) of the `/public/dispatch.*` files and all the files in the `/script` directory. They are set to `#!/usr/bin/env ruby` by default. This should work for all Unix based setups (Linux or Mac OS X), but Windows users will probably have to change it to something like `#c:/ruby/bin/ruby` to point to the Ruby binary on your system.
 7. If you intend to use Tracks behind a web server or reverse proxy with https enabled, ensure to set `force_ssl` option to `true`.
 
