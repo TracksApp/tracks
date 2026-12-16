@@ -1,5 +1,8 @@
 class DataController < ApplicationController
   require 'csv'
+  require 'fileutils'
+  require 'securerandom'
+  require 'tmpdir'
 
   def index
     @page_title = t('data.export.page_title')
@@ -8,72 +11,85 @@ class DataController < ApplicationController
   def import; end
 
   def csv_map
-    if params[:file].blank?
+    uploaded_file = params[:file]
+    unless uploaded_file.respond_to?(:path)
       flash[:notice] = t "data.import.errors.file_blank"
-      redirect_back fallback_location: root_path
+      return redirect_back fallback_location: root_path
+    end
+
+    @import_to = params[:import_to]
+    case @import_to
+    when 'projects'
+      @labels = [:name, :description]
+    when 'todos'
+      @labels = [:description, :context, :project, :notes, :created_at, :due, :completed_at]
     else
-      @import_to = params[:import_to]
+      flash[:error] = t "data.import.errors.invalid_destination"
+      return redirect_back fallback_location: root_path
+    end
 
-      begin
-        # Get column headers and format as [['name', column_number]...]
-        i = -1
-        @headers = import_headers(params[:file].path).collect { |v| [v, i += 1] }
-        @headers.unshift ['', i]
-      rescue Exception => e
-        flash[:error] = t "data.import.errors.invalid_csv", e: e
-        redirect_back fallback_location: root_path
-        return
-      end
+    begin
+      headers = import_headers(uploaded_file.path)
+      raise ArgumentError, 'Missing CSV header row' if headers.blank?
 
-      # Save file for later
-      begin
-        uploaded_file = params[:file]
-        @filename = sanitize_filename(uploaded_file.original_filename)
-        path_and_file = Rails.root.join('public', 'uploads', 'csv', @filename)
-        File.open(path_and_file, "wb") { |f| f.write(uploaded_file.read) }
-      rescue Exception => e
-        flash[:error] = t "data.import.errors.save_error", path_and_file: path_and_file, e: e
-        redirect_back fallback_location: root_path
-        return
-      end
+      @headers = [['', headers.length - 1]] + headers.each_with_index.to_a
+    rescue StandardError => e
+      flash[:error] = t "data.import.errors.invalid_csv", e: e
+      return redirect_back fallback_location: root_path
+    end
 
-      case @import_to
-      when 'projects'
-        @labels = [:name, :description]
-      when 'todos'
-        @labels = [:description, :context, :project, :notes, :created_at, :due, :completed_at]
-      else
-        flash[:error] = t "data.import.errors.invalid_destination"
-        redirect_back fallback_location: root_path
+    @upload_token = SecureRandom.hex(16)
+    path_and_file = csv_upload_path(@upload_token)
+    begin
+      FileUtils.mkdir_p(path_and_file.dirname, mode: 0o700)
+      File.open(path_and_file, 'wbx', 0o600) do |file|
+        begin
+          IO.copy_stream(uploaded_file.path, file)
+        rescue StandardError
+          File.unlink(path_and_file)
+          raise
+        end
       end
-      respond_to do |format|
-        format.html
-      end
+    rescue SystemCallError, IOError => e
+      flash[:error] = t "data.import.errors.save_error", path_and_file: path_and_file, e: e
+      return redirect_back fallback_location: root_path
+    end
+
+    respond_to do |format|
+      format.html
     end
   end
 
   def csv_import
+    token = params[:file]
+    unless token.is_a?(String) && token.match?(/\A[0-9a-f]{32}\z/) && %w[projects todos].include?(params[:import_to])
+      flash[:error] = t 'data.import.errors.invalid_destination'
+      return redirect_to import_data_path
+    end
+
+    staged_file = csv_upload_path(token)
     begin
-      filename = sanitize_filename(params[:file])
-      path_and_file = Rails.root.join('public', 'uploads', 'csv', filename)
-      case params[:import_to]
-      when 'projects'
-        count = Project.import path_and_file, params, current_user
-        flash[:notice] = t 'data.import.projects_count', count: count
-      when 'todos'
-        count = Todo.import path_and_file, params, current_user
-        if !count
-          flash[:error] = t('data.import.errors.no_context')
-        else
-          flash[:notice] = t 'data.import.todos_count', count: count
+      # Claim the upload atomically so concurrent requests cannot import it twice.
+      Dir.mktmpdir('import-', staged_file.dirname.to_s) do |directory|
+        claimed_file = File.join(directory, 'upload.csv')
+        File.rename(staged_file, claimed_file)
+
+        case params[:import_to]
+        when 'projects'
+          count = Project.import claimed_file, params, current_user
+          flash[:notice] = t 'data.import.projects_count', count: count
+        when 'todos'
+          count = Todo.import claimed_file, params, current_user
+          if count
+            flash[:notice] = t 'data.import.todos_count', count: count
+          else
+            flash[:error] = t 'data.import.errors.no_context'
+          end
         end
-      else
-        flash[:error] = t('data.import.errors.invalid_destination')
       end
-    rescue Exception => e
+    rescue StandardError => e
       flash[:error] = t 'data.import.errors.invalid_destination', e: e
     end
-    File.delete(path_and_file)
     redirect_to import_data_path
   end
 
@@ -212,7 +228,7 @@ class DataController < ApplicationController
 
   private
 
-  def sanitize_filename(filename)
-    filename.gsub(/[^0-9A-z.\-]/, '_')
+  def csv_upload_path(token)
+    Rails.root.join('tmp', 'csv_imports', current_user.id.to_s, "#{token}.csv")
   end
 end
