@@ -12,7 +12,7 @@ gem 'aasm', '~> 5.5.2'
 gem 'acts_as_list'
 gem 'bcrypt', '~> 3.1.22'
 gem 'htmlentities'
-gem "kt-paperclip", "~> 7.2"
+gem "kt-paperclip", "~> 8.0"
 gem 'puma', '~> 8.0'
 gem 'rails_autolink'
 gem 'RedCloth'
