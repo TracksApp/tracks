@@ -1,4 +1,4 @@
-# Tracks: a GTD™ compatible web application built with Ruby on Rails
+## Tracks: a GTD™ compatible web application built with Ruby on Rails
 
 [![Build Status](https://github.com/TracksApp/tracks/workflows/Continuous%20Integration/badge.svg)](https://github.com/TracksApp/tracks/actions)
 [![Code Climate](https://codeclimate.com/github/TracksApp/tracks/badges/gpa.svg)](https://codeclimate.com/github/TracksApp/tracks)
